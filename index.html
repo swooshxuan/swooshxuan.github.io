@@ -17,6 +17,12 @@
         console.log('particles.js loaded');
       });
     </script>
-    <a href="/agent-bus/" style="position:fixed;right:18px;bottom:18px;z-index:9999;padding:8px 14px;border-radius:999px;background:#161b22;color:#58a6ff;border:1px solid #30363d;font:600 13px/1 -apple-system,'Noto Sans SC',sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.35)">🚌 agent-bus</a>
+  <div id="agent-bus-card" style="position:fixed;right:16px;bottom:16px;z-index:99999;width:320px;max-width:calc(100vw - 32px);background:#161b22;border:1px solid #30363d;border-radius:12px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.55);font:13px/1.55 -apple-system,'Noto Sans SC','Microsoft YaHei',sans-serif;color:#c9d1d9">
+    <button aria-label="关闭" onclick="this.parentNode.style.display='none';localStorage.setItem('ab_card_dismissed','1')" style="position:absolute;right:8px;top:6px;background:none;border:none;color:#8b949e;font-size:16px;line-height:1;cursor:pointer">×</button>
+    <div style="font-weight:700;margin-bottom:4px">🚌 agent-bus · 新项目</div>
+    <div style="color:#8b949e;margin-bottom:10px">跨机器 agent 任务信箱：SSH 传输、文件存储、任务签名、worktree/docker 沙箱。</div>
+    <a href="/agent-bus/" style="color:#58a6ff;font-weight:600;text-decoration:none">查看项目详情 →</a>
+  </div>
+  <script>if(localStorage.getItem('ab_card_dismissed')==='1'){var c=document.getElementById('agent-bus-card');if(c)c.style.display='none';}</script>
 </body>
 </html>
