@@ -30,19 +30,26 @@
       var nav = document.querySelector('nav');
       if (!nav) return false;
       if (nav.querySelector('a[href="/agent-bus/"]')) return true;
-      var ref = nav.querySelector('a');
-      var a = document.createElement('a');
+      var refs = nav.querySelectorAll('a');
+      if (!refs.length) return false;
+      var first = refs[0];
+      var a = first.cloneNode(false);
       a.href = '/agent-bus/';
       a.textContent = '项目';
-      if (ref && ref.className) a.className = ref.className;
       a.style.marginLeft = '4px';
-      nav.appendChild(a);
+      a.style.fontWeight = '600';
+      a.style.color = 'var(--primary, #58a6ff)';
+      first.parentNode.insertBefore(a, first.nextSibling);
       return true;
     }
-    if (!inject()) {
-      var obs = new MutationObserver(function () { if (inject()) obs.disconnect(); });
-      obs.observe(document.body, { childList: true, subtree: true });
-      setTimeout(function () { obs.disconnect(); }, 20000);
+    var tries = 0;
+    var timer = setInterval(function () {
+      if (inject() || ++tries > 40) clearInterval(timer);
+    }, 500);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', inject);
+    } else {
+      inject();
     }
   })();
   </script>
