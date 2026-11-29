@@ -24,5 +24,27 @@
     <a href="/agent-bus/" style="color:#58a6ff;font-weight:600;text-decoration:none">查看项目详情 →</a>
   </div>
   <script>if(localStorage.getItem('ab_card_dismissed')==='1'){var c=document.getElementById('agent-bus-card');if(c)c.style.display='none';}</script>
+  <script>
+  (function () {
+    function inject() {
+      var nav = document.querySelector('nav');
+      if (!nav) return false;
+      if (nav.querySelector('a[href="/agent-bus/"]')) return true;
+      var ref = nav.querySelector('a');
+      var a = document.createElement('a');
+      a.href = '/agent-bus/';
+      a.textContent = '项目';
+      if (ref && ref.className) a.className = ref.className;
+      a.style.marginLeft = '4px';
+      nav.appendChild(a);
+      return true;
+    }
+    if (!inject()) {
+      var obs = new MutationObserver(function () { if (inject()) obs.disconnect(); });
+      obs.observe(document.body, { childList: true, subtree: true });
+      setTimeout(function () { obs.disconnect(); }, 20000);
+    }
+  })();
+  </script>
 </body>
 </html>
