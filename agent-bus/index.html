@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>agent-bus — 跨机器 agent 任务信箱</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚌</text></svg>" />
+<style>
+  :root {
+    --bg: #0d1117; --card: #161b22; --border: #30363d;
+    --text: #c9d1d9; --muted: #8b949e; --accent: #58a6ff;
+    --code-bg: #010409; --ok: #3fb950;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #ffffff; --card: #f6f8fa; --border: #d0d7de;
+            --text: #1f2328; --muted: #57606a; --accent: #0969da;
+            --code-bg: #f6f8fa; --ok: #1a7f37; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI",
+          "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 56px 24px 80px; }
+  .top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .logo { font-size: 44px; line-height: 1; }
+  h1 { margin: 0; font-size: 34px; letter-spacing: -0.5px; }
+  .tag { margin: 14px 0 6px; font-size: 18px; color: var(--muted); }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 26px; }
+  .badge {
+    font-size: 13px; padding: 3px 10px; border-radius: 999px;
+    border: 1px solid var(--border); color: var(--muted);
+  }
+  .badge b { color: var(--text); font-weight: 600; }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 8px 0 40px; }
+  .btn {
+    display: inline-block; padding: 10px 18px; border-radius: 8px;
+    border: 1px solid var(--border); text-decoration: none;
+    color: var(--text); font-weight: 600; font-size: 15px;
+    transition: border-color .15s, transform .15s;
+  }
+  .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  @media (prefers-color-scheme: light) { .btn.primary { color: #fff; } }
+  h2 { font-size: 20px; margin: 42px 0 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px 18px;
+  }
+  .card h3 { margin: 0 0 6px; font-size: 15px; }
+  .card p { margin: 0; font-size: 14px; color: var(--muted); }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px 18px; overflow-x: auto;
+    font: 13.5px/1.6 ui-monospace, SFMono-Regular, "JetBrains Mono",
+          Consolas, monospace; color: var(--text);
+  }
+  code.inline {
+    background: var(--code-bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 1px 6px; font-size: 13px;
+  }
+  .arch {
+    background: var(--code-bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px; overflow-x: auto;
+    font: 13px/1.55 ui-monospace, Consolas, monospace; color: var(--muted);
+  }
+  .arch b { color: var(--accent); font-weight: 600; }
+  ul.docs { padding-left: 22px; margin: 8px 0; }
+  ul.docs li { margin: 6px 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border);
+           color: var(--muted); font-size: 14px; display: flex;
+           justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .note { font-size: 13.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="logo">🚌</div>
+    <h1>agent-bus</h1>
+  </div>
+  <p class="tag">跨机器 agent 任务信箱 —— SSH 为传输，文件为存储，人类可读。</p>
+
+  <div class="badges">
+    <span class="badge">版本 <b>0.5.1</b></span>
+    <span class="badge"><b>MIT</b> 许可</span>
+    <span class="badge">Python <b>3.8+</b></span>
+    <span class="badge">零依赖</span>
+  </div>
+
+  <div class="actions">
+    <a class="btn primary" href="https://pypi.org/project/agents-bus/">PyPI 安装</a>
+    <a class="btn" href="https://github.com/swooshxuan/agent-bus">GitHub 仓库</a>
+    <a class="btn" href="agents_bus-0.5.1-py3-none-any.whl" download>下载 wheel</a>
+  </div>
+
+  <div class="arch">
+【服务器】 ◀── 出站 SSH ── <b>实验室主机</b>（任意网络）
+    │  信箱（JSON 文件）
+    ◀── 出站 SSH ── <b>笔记本</b>（任意网络）
+
+任务：笔记本发 → 实验室的 Claude 执行 → 结果回到信箱 → 任何一端读取
+  </div>
+
+  <h2>它解决什么问题</h2>
+  <div class="grid">
+    <div class="card"><h3>跨网络、NAT 友好</h3><p>每台机器只需要能出站 SSH 到信箱主机，不需要公网 IP、不需要同一网段。</p></div>
+    <div class="card"><h3>零依赖</h3><p>纯 Python 标准库，任务是磁盘上的 JSON 文件，<code class="inline">ls</code> / <code class="inline">jq</code> / git 都能用。</p></div>
+    <div class="card"><h3>异步与可靠</h3><p>投递后机器可以休眠、断网；原子领取、指数退避重试、卡住任务可回收。</p></div>
+    <div class="card"><h3>安全默认</h3><p>受限 SSH 密钥只能执行 agent-bus；任务签名（HMAC）防伪造；可选 worktree / docker 沙箱。</p></div>
+    <div class="card"><h3>并发与实时</h3><p><code class="inline">--workers N</code> 并发执行，<code class="inline">watch</code> 实时查看状态和结果。</p></div>
+    <div class="card"><h3>MCP 接口</h3><p>内置 MCP stdio 服务，Claude Code / Claude Desktop / Cursor 一行注册即可用。</p></div>
+  </div>
+
+  <h2>快速开始</h2>
+  <pre># 1. 在要接入的机器上安装
+pip install agents-bus
+
+# 2. 一键生成密钥、配置与接入说明
+agent-bus init
+
+# 3. 按提示把 authorized_keys 行加到信箱主机，然后
+agent-bus doctor --me my-pc --dir ~/agent-work
+agent-bus work
+
+# 4. 从任意一端派活
+agent-bus send my-pc "汇总数据" &lt; task.txt
+agent-bus result &lt;任务ID&gt;</pre>
+
+  <h2>安装方式</h2>
+  <ul class="docs">
+    <li><b>PyPI：</b><code class="inline">pip install agents-bus</code></li>
+    <li><b>离线 / 固定版本：</b>下载本页的 <a href="agents_bus-0.5.1-py3-none-any.whl" download>wheel</a>，然后 <code class="inline">pip install agents_bus-0.5.1-py3-none-any.whl</code></li>
+    <li><b>源码：</b><code class="inline">git clone https://github.com/swooshxuan/agent-bus &amp;&amp; pip install -e .</code></li>
+  </ul>
+  <p class="note">提示：PyPI 包名是 <code class="inline">agents-bus</code>，命令名是 <code class="inline">agent-bus</code>。</p>
+
+  <h2>文档</h2>
+  <ul class="docs">
+    <li><a href="https://github.com/swooshxuan/agent-bus/blob/main/docs/usage.md">使用手册</a> —— 配置、任务模板、多机协作、排错</li>
+    <li><a href="https://github.com/swooshxuan/agent-bus/blob/main/docs/windows.md">Windows 部署</a> —— 安装、任务计划程序、shell runner 差异</li>
+    <li><a href="https://github.com/swooshxuan/agent-bus/blob/main/docs/remote-deployment.md">跨网络部署</a> —— Tailscale / IPv6 / frp / 443 端口</li>
+    <li><a href="https://github.com/swooshxuan/agent-bus/blob/main/SECURITY.md">安全模型</a> —— 威胁模型与加固清单</li>
+  </ul>
+
+  <footer>
+    <span>© 2026 Swooshxuan · MIT License</span>
+    <span><a href="https://github.com/swooshxuan/agent-bus">GitHub</a> · <a href="https://pypi.org/project/agents-bus/">PyPI</a></span>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,1 @@
+import{g as a}from"./index-Br4hmgQc.js";const l=[{id:"attention-is-all-you-need",title:"Attention Is All You Need",authors:"Vaswani, Shazeer, Parmar et al.",year:2017,file:"/docs/attention-is-all-you-need.pdf",tags:["NLP","Transformer"]}];function o(e){return l.find(t=>t.id===e)||null}const n=a(null);function r(e){n.value=e}export{o as g,l,r as s,n as u};
